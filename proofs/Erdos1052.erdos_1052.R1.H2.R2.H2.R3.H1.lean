@@ -11,7 +11,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H2_R3.H1 := by
   let weight (p : ℕ) : ℚ := 1 + ((p : ℚ) ^ n.factorization p)⁻¹
   have htwo : 2 ∈ n.primeFactors := by
     have hval := OMA.R_Erdos1052_erdos_1052_R1_H2_R2.two_dvd_of_isUnitaryPerfect hn
-    letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hdvd : 2 ∣ n := by
       simpa using (padicValNat_dvd_iff_le hn.2.ne').mpr hval
     exact Nat.mem_primeFactors.mpr ⟨Nat.prime_two, hdvd, hn.2.ne'⟩
@@ -29,6 +29,7 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H2_R3.H1 := by
     have hpow : (p : ℚ) ^ n.factorization p ≠ 0 := pow_ne_zero _ hp0
     unfold weight
     field_simp
+    exact add_comm _ _
   have hprod : (∏ p ∈ n.primeFactors, weight p) = 2 := by
     have hn0 : (n : ℚ) ≠ 0 := by exact_mod_cast hn.2.ne'
     rw [Finset.prod_congr rfl hquot, Finset.prod_div_distrib, hnum, hden]
@@ -38,4 +39,4 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H2_R3.H1 := by
     rw [Finset.mul_prod_erase _ _ hfiveMem, Finset.mul_prod_erase _ _ htwo]
     exact hprod
   have hfac : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
-  simpa only [weight, hfac, mul_assoc] using hsplit
+  simpa only [weight, hfac, Nat.cast_ofNat, mul_assoc] using hsplit
