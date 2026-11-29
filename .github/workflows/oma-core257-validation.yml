@@ -1,0 +1,39 @@
+name: Verify the 257 core valuation exclusions
+on:
+  push:
+    branches: [oma-proof-validate-core257-valuation-gaps]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMA_FC: /mnt/oma/formal-conjectures
+      ELAN_HOME: /mnt/oma/elan
+      MATHLIB_CACHE_DIR: /mnt/oma/mathlib-cache
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up the pinned Lean and Mathlib
+        run: |
+          sudo mkdir -p /mnt/oma
+          sudo chown "$(id -u):$(id -g)" /mnt/oma
+          pin=$(python3 -I -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          git init -q "$OMA_FC"
+          git -C "$OMA_FC" remote add origin https://github.com/google-deepmind/formal-conjectures.git
+          git -C "$OMA_FC" fetch -q --depth=1 origin "$pin"
+          git -C "$OMA_FC" checkout -q FETCH_HEAD
+          curl -fsSL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /mnt/oma/elan-init.sh
+          sh /mnt/oma/elan-init.sh -y --default-toolchain none
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          cd "$OMA_FC"
+          "$ELAN_HOME/bin/lake" exe cache get
+      - name: Run the project's Lean and axiom checker
+        run: |
+          set +e
+          tools/check.sh reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H2.R1.H4.R1.H4.R1.H2.R1.H3.R3.H3.R1.H1.R1.H1.R1.lean verdict.json
+          result=$?
+          cat verdict.json
+          exit "$result"
